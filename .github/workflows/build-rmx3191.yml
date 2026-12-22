@@ -64,6 +64,7 @@ jobs:
           git apply --unidiff-zero --check "$GITHUB_WORKSPACE/rmx3191/thorium-m121-rmx3191.patch"
           git apply --unidiff-zero "$GITHUB_WORKSPACE/rmx3191/thorium-m121-rmx3191.patch"
 
+          export TERM=xterm
           export CR_DIR="$HOME/chromium/src"
           ./setup.sh --android
           cp arm/android/android_arm64_args.gn "$CR_DIR/args.gn"
