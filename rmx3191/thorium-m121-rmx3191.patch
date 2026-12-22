@@ -1,0 +1,30 @@
+diff --git a/arm/android/android_arm64_args.gn b/arm/android/android_arm64_args.gn
+index 690f122..f2abc7c 100644
+--- a/arm/android/android_arm64_args.gn
++++ b/arm/android/android_arm64_args.gn
+@@ -11 +11 @@ arm_arch = "armv8-a"
+-arm_tune = "generic-armv8-a"
++arm_tune = "cortex-a75"
+@@ -18 +18 @@ is_official_build = true
+-is_high_end_android = true
++is_high_end_android = false
+diff --git a/arm/build/config/compiler/BUILD.gn b/arm/build/config/compiler/BUILD.gn
+index b6c7cc5..df48344 100644
+--- a/arm/build/config/compiler/BUILD.gn
++++ b/arm/build/config/compiler/BUILD.gn
+@@ -803 +803,5 @@ config("compiler") {
+-      ldflags += [ "-Wl,--thinlto-jobs=all" ]
++      if (is_android) {
++        ldflags += [ "-Wl,--thinlto-jobs=2" ]
++      } else {
++        ldflags += [ "-Wl,--thinlto-jobs=all" ]
++      }
+@@ -813,2 +817,2 @@ config("compiler") {
+-        # of import_instr_limit 30 with a binary size hit smaller than ~2 MiB.
+-        import_instr_limit = 30
++        # A lower Android import limit keeps APK size growth smaller on 4 GB devices.
++        import_instr_limit = 24
+@@ -1238,0 +1243,3 @@ config("compiler_cpu_abi") {
++        if (arm_tune != "") {
++          cflags += [ "-mtune=$arm_tune" ]
++        }

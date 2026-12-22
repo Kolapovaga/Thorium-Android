@@ -1,0 +1,84 @@
+name: Build Thorium M121 for Realme C25
+
+on:
+  push:
+    branches:
+      - rmx3191-android
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thorium-rmx3191-m121
+  cancel-in-progress: false
+
+jobs:
+  arm64-apk:
+    runs-on: ubuntu-22.04-16core
+    timeout-minutes: 360
+    steps:
+      - name: Checkout workflow and RMX3191 patch
+        uses: actions/checkout@v4
+
+      - name: Checkout Thorium M121 source
+        uses: actions/checkout@v4
+        with:
+          repository: Alex313031/Thorium
+          ref: M121.0.6167.204
+          path: thorium-source
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Install depot_tools and fetch Chromium M121
+        shell: bash
+        run: |
+          git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$HOME/depot_tools"
+          echo "$HOME/depot_tools" >> "$GITHUB_PATH"
+          export PATH="$HOME/depot_tools:$PATH"
+
+          mkdir -p "$HOME/chromium"
+          cd "$HOME/chromium"
+          fetch --no-history --nohooks chromium
+          cd src
+          git fetch --depth=1 origin refs/tags/121.0.6167.204:refs/tags/121.0.6167.204
+          git checkout -f 121.0.6167.204
+          gclient sync --no-history --with_branch_heads --with_tags -f -R -D
+          sudo build/install-build-deps.sh --no-nacl
+          gclient runhooks
+
+      - name: Apply Thorium and RMX3191 build configuration
+        shell: bash
+        run: |
+          ln -s "$GITHUB_WORKSPACE/thorium-source" "$HOME/thorium"
+          cd "$HOME/thorium"
+          git apply --unidiff-zero --check "$GITHUB_WORKSPACE/rmx3191/thorium-m121-rmx3191.patch"
+          git apply --unidiff-zero "$GITHUB_WORKSPACE/rmx3191/thorium-m121-rmx3191.patch"
+
+          export CR_DIR="$HOME/chromium/src"
+          ./setup.sh --android
+          cp arm/android/android_arm64_args.gn "$CR_DIR/args.gn"
+
+      - name: Generate GN files and build ARM64 browser APK
+        shell: bash
+        run: |
+          export PATH="$HOME/depot_tools:$PATH"
+          cd "$HOME/chromium/src"
+          gn gen out/thorium --args="$(cat args.gn)"
+          autoninja -C out/thorium chrome_public_apk -j"$(nproc)"
+
+      - name: Upload APK and checksums
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          find "$HOME/chromium/src/out/thorium/apks" -maxdepth 1 -type f \
+            -name '*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
+          test -n "$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -name '*.apk' -print -quit)"
+          sha256sum "$GITHUB_WORKSPACE"/dist/*.apk > "$GITHUB_WORKSPACE/dist/SHA256SUMS"
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thorium-rmx3191-arm64-m121
+          path: dist/**
+          if-no-files-found: error
+          retention-days: 14

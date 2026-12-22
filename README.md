@@ -2,6 +2,14 @@
 
 # Thorium Browser for Android
 
+## Realme C25 (RMX3191) M121 build
+
+The `rmx3191-android` branch includes a GitHub Actions workflow for an ARM64
+Thorium M121 APK tuned for the Helio G70 and 4 GB device profile. Pushes to the
+branch start the build; the APK and SHA-256 file are uploaded as an Actions
+artifact. The workflow uses a 16-core Ubuntu runner because Chromium Android
+builds require substantially more disk space and memory than standard runners.
+
 <img src="https://github.com/Alex313031/Thorium-Android/blob/main/ThoriumLogo.png"> &nbsp;&nbsp;&nbsp;&nbsp;<img src="https://github.com/Alex313031/Thorium-Android/blob/main/Android_Robot.svg" width="162">
 
  &ndash; Simply a seperate repo to serve builds of [Thorium](https://thorium.rocks/) for Android. Both arm32 and arm64 are supported.
