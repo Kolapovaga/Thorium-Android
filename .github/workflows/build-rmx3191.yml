@@ -52,6 +52,8 @@ jobs:
           git checkout -f 121.0.6167.204
           gclient sync --no-history --nohooks -f -R -D
           sudo build/install-build-deps.sh --no-nacl
+          python3 third_party/perfetto/tools/test_data \
+            --dir base/tracing/test/data download --overwrite
           gclient runhooks
 
       - name: Apply Thorium and RMX3191 build configuration
