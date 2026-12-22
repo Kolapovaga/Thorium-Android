@@ -70,6 +70,14 @@ jobs:
           ./setup.sh --android
           cp arm/android/android_arm64_args.gn "$CR_DIR/args.gn"
 
+      - name: Sync Thorium-specific Chromium dependencies
+        shell: bash
+        run: |
+          export PATH="$HOME/depot_tools:$PATH"
+          cd "$HOME/chromium/src"
+          gclient sync --no-history --nohooks -f -R -D
+          gclient runhooks
+
       - name: Generate GN files and build ARM64 browser APK
         shell: bash
         run: |
