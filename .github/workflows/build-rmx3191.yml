@@ -50,7 +50,7 @@ jobs:
           cd src
           git fetch --depth=1 origin refs/tags/121.0.6167.204:refs/tags/121.0.6167.204
           git checkout -f 121.0.6167.204
-          gclient sync --no-history --with_branch_heads --with_tags -f -R -D
+          gclient sync --no-history --nohooks -f -R -D
           sudo build/install-build-deps.sh --no-nacl
           gclient runhooks
 
