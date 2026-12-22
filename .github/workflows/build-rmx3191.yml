@@ -50,6 +50,7 @@ jobs:
           cd src
           git fetch --depth=1 origin refs/tags/121.0.6167.204:refs/tags/121.0.6167.204
           git checkout -f 121.0.6167.204
+          printf '\ntarget_os = ["android"]\n' >> "$HOME/chromium/.gclient"
           gclient sync --no-history --nohooks -f -R -D
           sudo build/install-build-deps.sh --no-nacl
           python3 third_party/perfetto/tools/test_data \
