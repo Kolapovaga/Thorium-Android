@@ -81,7 +81,7 @@ jobs:
       - name: Generate GN files and build ARM64 browser APK
         shell: bash
         run: |
-          export PATH="$HOME/depot_tools:$PATH"
+          export PATH="$HOME/chromium/src/third_party/depot_tools:$HOME/depot_tools:$PATH"
           cd "$HOME/chromium/src"
           gn gen out/thorium --args="$(cat args.gn)"
           autoninja -C out/thorium chrome_public_apk -j"$(nproc)"
